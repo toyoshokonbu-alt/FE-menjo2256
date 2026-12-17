@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>基本情報技術者試験（科目A免除・修了認定）過去問対策</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <button id="btn-home-logo" class="brand" type="button" aria-label="ホームへ戻る">
+        <span class="brand-badge">FE</span>
+        <span class="brand-text">
+          <strong>科目A免除 過去問対策</strong>
+          <small>修了認定試験トレーニング</small>
+        </span>
+      </button>
+      <div class="header-actions">
+        <label class="toggle-pill" title="選択肢の表示順を毎回シャッフルして丸暗記を防止します">
+          <input type="checkbox" id="global-shuffle-toggle" />
+          <span class="toggle-track"></span>
+          <span class="toggle-label">選択肢シャッフル</span>
+        </label>
+        <button id="btn-open-stats" class="icon-btn" type="button" title="学習データ管理">データ管理</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Loading / Error Banner -->
+    <div id="app-notice" class="notice-banner hidden" role="alert"></div>
+
+    <!-- ==================== HOME VIEW ==================== -->
+    <section id="view-home" class="view active">
+      <!-- Dashboard Summary -->
+      <div class="dashboard-card">
+        <div class="dashboard-head">
+          <div>
+            <h1 class="dashboard-title">学習ダッシュボード</h1>
+            <p class="dashboard-sub" id="loaded-summary">問題データを読み込み中...</p>
+          </div>
+          <div class="dashboard-kpis">
+            <div class="kpi-box">
+              <span class="kpi-label">解答済み</span>
+              <strong class="kpi-value" id="kpi-answered">0 / 0</strong>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">通算正答率</span>
+              <strong class="kpi-value" id="kpi-accuracy">--%</strong>
+            </div>
+            <div class="kpi-box kpi-warn">
+              <span class="kpi-label">要復習</span>
+              <strong class="kpi-value" id="kpi-review">0問</strong>
+            </div>
+          </div>
+        </div>
+        <div class="category-bars">
+          <div class="cat-bar-item">
+            <div class="cat-bar-head"><span>テクノロジ (T)</span><span id="stat-T">--% (0/0)</span></div>
+            <div class="progress-track"><div class="progress-fill cat-T" id="bar-T" style="width:0%"></div></div>
+          </div>
+          <div class="cat-bar-item">
+            <div class="cat-bar-head"><span>マネジメント (M)</span><span id="stat-M">--% (0/0)</span></div>
+            <div class="progress-track"><div class="progress-fill cat-M" id="bar-M" style="width:0%"></div></div>
+          </div>
+          <div class="cat-bar-item">
+            <div class="cat-bar-head"><span>ストラテジ (S)</span><span id="stat-S">--% (0/0)</span></div>
+            <div class="progress-track"><div class="progress-fill cat-S" id="bar-S" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Cards Grid -->
+      <div class="mode-grid">
+        <!-- 1. 実施回別モード -->
+        <article class="mode-card">
+          <div class="mode-card-head">
+            <span class="mode-tag tag-exam">本番形式</span>
+            <h2>実施回別モード（60問）</h2>
+          </div>
+          <p class="mode-desc">各回の過去問を問1〜問60まで本番形式で演習します（合格基準：36問以上 / 60%）。</p>
+          <div id="exam-list" class="exam-list"></div>
+        </article>
+
+        <!-- 2. 分野別モード -->
+        <article class="mode-card">
+          <div class="mode-card-head">
+            <span class="mode-tag tag-cat">弱点克服</span>
+            <h2>分野別モード（T / M / S）</h2>
+          </div>
+          <p class="mode-desc">出題分野を絞って集中的に演習します。</p>
+          <div class="form-group">
+            <label for="cat-select">対象分野</label>
+            <select id="cat-select" class="select-input">
+              <option value="テクノロジ">テクノロジ系 (T)</option>
+              <option value="マネジメント">マネジメント系 (M)</option>
+              <option value="ストラテジ">ストラテジ系 (S)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cat-count">出題数</label>
+              <select id="cat-count" class="select-input">
+                <option value="10">10問</option>
+                <option value="20" selected>20問</option>
+                <option value="all">全問</option>
+              </select>
+            </div>
+            <div class="form-group checkbox-align">
+              <label class="check-label">
+                <input type="checkbox" id="cat-dedup" checked />
+                <span>重複問題を除外</span>
+              </label>
+            </div>
+          </div>
+          <button id="btn-start-category" class="btn btn-primary btn-full" type="button">分野別演習を開始</button>
+        </article>
+
+        <!-- 3. 全問ランダム出題 -->
+        <article class="mode-card">
+          <div class="mode-card-head">
+            <span class="mode-tag tag-rand">実力試し</span>
+            <h2>全問ランダム出題</h2>
+          </div>
+          <p class="mode-desc">収録済みの全実施回からランダムに出題します。過去回間の重複問題フィルタに対応。</p>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="rand-count">出題数</label>
+              <select id="rand-count" class="select-input">
+                <option value="10">10問</option>
+                <option value="20" selected>20問</option>
+                <option value="60">60問（模試）</option>
+              </select>
+            </div>
+            <div class="form-group checkbox-align">
+              <label class="check-label">
+                <input type="checkbox" id="rand-dedup" checked />
+                <span>重複問題を除外</span>
+              </label>
+            </div>
+          </div>
+          <p class="sub-hint" id="dedup-info">重複フィルタ情報：計算中...</p>
+          <button id="btn-start-random" class="btn btn-primary btn-full" type="button">ランダム出題を開始</button>
+        </article>
+
+        <!-- 4. 要復習モード -->
+        <article class="mode-card mode-card-accent">
+          <div class="mode-card-head">
+            <span class="mode-tag tag-review">難化対策</span>
+            <h2>要復習モード</h2>
+          </div>
+          <p class="mode-desc">「誤答した問題」および「正解したが『迷った（勘）』にチェックした問題」のみを抽出します。</p>
+          <div class="review-breakdown" id="review-breakdown">
+            <span>誤答：<strong>0問</strong></span>
+            <span>迷った正解：<strong>0問</strong></span>
+          </div>
+          <button id="btn-start-review" class="btn btn-warn btn-full" type="button">要復習リストを解き直す</button>
+        </article>
+
+        <!-- 5. 計算ドリルモード -->
+        <article class="mode-card mode-card-calc">
+          <div class="mode-card-head">
+            <span class="mode-tag tag-calc">数値自動生成</span>
+            <h2>計算ドリルモード</h2>
+          </div>
+          <p class="mode-desc">転送時間・並列稼働率・セクタ計算・NTP時刻ずれ・最大利益などの定番計算を、毎回ランダムな数値で生成して出題します。</p>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="calc-genre">計算ジャンル</label>
+              <select id="calc-genre" class="select-input">
+                <option value="all">全ジャンルランダム</option>
+                <option value="transfer">データ転送時間</option>
+                <option value="availability">並列・直列稼働率</option>
+                <option value="disk">磁気ディスク・セクタ計算</option>
+                <option value="ntp">NTP時刻ずれ（オフセット）</option>
+                <option value="profit">最大利益（線形計画法）</option>
+                <option value="cache">実効アクセス時間（キャッシュ）</option>
+                <option value="queue">M/M/1 待ち行列</option>
+                <option value="breakeven">損益分岐点売上高</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="calc-count">出題数</label>
+              <select id="calc-count" class="select-input">
+                <option value="5">5問</option>
+                <option value="10" selected>10問</option>
+                <option value="20">20問</option>
+              </select>
+            </div>
+          </div>
+          <button id="btn-start-calc" class="btn btn-calc btn-full" type="button">計算ドリルを開始</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== QUIZ VIEW ==================== -->
+    <section id="view-quiz" class="view">
+      <div class="quiz-topbar">
+        <button id="btn-quit-quiz" class="btn btn-ghost btn-sm" type="button">← メニューへ</button>
+        <div class="quiz-meta-center">
+          <span id="quiz-mode-label" class="quiz-mode-label"></span>
+          <span id="quiz-progress-text" class="quiz-progress-text">1 / 60</span>
+        </div>
+        <div class="quiz-score-live" id="quiz-score-live">正解 0</div>
+      </div>
+
+      <div class="quiz-progress-bar">
+        <div id="quiz-progress-fill" class="quiz-progress-fill" style="width: 0%"></div>
+      </div>
+
+      <article class="question-card">
+        <div class="q-header-row">
+          <div class="q-badges">
+            <span id="q-id-badge" class="badge badge-id">2026_12 問1</span>
+            <span id="q-cat-badge" class="badge badge-cat">テクノロジ</span>
+            <span id="q-review-badge" class="badge badge-review hidden">要復習</span>
+          </div>
+          <span id="q-shuffle-indicator" class="shuffle-indicator hidden">選択肢シャッフル中</span>
+        </div>
+
+        <div id="q-text" class="q-text"></div>
+
+        <!-- Figure Box (shown when has_figure is true) -->
+        <div id="q-figure-box" class="figure-box hidden">
+          <div class="figure-box-head">
+            <span class="figure-badge">図表あり</span>
+            <span class="figure-hint">公式PDFの該当図表を参照してください（<code>images/<span id="q-figure-filename"></span>.png</code> 配置で自動表示）</span>
+          </div>
+          <img id="q-figure-img" class="figure-img hidden" alt="問題の図表" />
+          <p id="q-figure-note" class="figure-note"></p>
+        </div>
+
+        <!-- Confidence Toggle (Before Answering) -->
+        <div class="confidence-bar" id="confidence-bar">
+          <span class="confidence-label">解答前の自信度：</span>
+          <div class="segmented-control" role="radiogroup" aria-label="解答前の自信度">
+            <button type="button" id="btn-conf-sure" class="seg-btn active" data-conf="sure">自信あり</button>
+            <button type="button" id="btn-conf-unsure" class="seg-btn" data-conf="unsure">迷った（勘）</button>
+          </div>
+          <span class="confidence-tip">※「迷った」は正解しても要復習リストに追加されます</span>
+        </div>
+
+        <!-- Choices -->
+        <div id="choices-list" class="choices-list"></div>
+
+        <!-- Result & Explanation Panel -->
+        <div id="explanation-panel" class="explanation-panel hidden">
+          <div id="result-banner" class="result-banner"></div>
+          <div class="explanation-body">
+            <h3>解説・他選択肢のポイント</h3>
+            <div id="explanation-text" class="explanation-text"></div>
+          </div>
+        </div>
+
+        <!-- AI Prompt Copy Bar -->
+        <div class="ai-bar">
+          <div class="ai-bar-actions">
+            <button id="btn-copy-ai" class="btn btn-ai" type="button">
+              AIに質問するプロンプトをコピー
+            </button>
+            <a id="link-open-gemini" class="btn btn-gemini" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">
+              Geminiを別タブで開く ↗
+            </a>
+          </div>
+          <p id="ai-mode-hint" class="ai-hint">解答前：答えを直接言わずにヒントだけを求めるプロンプトをコピーします。</p>
+          <p id="ai-figure-warn" class="ai-figure-warn hidden">※図がある問題です。画面のスクショも一緒に貼ってください</p>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="quiz-footer">
+          <button id="btn-prev-q" class="btn btn-ghost" type="button">← 前の問題</button>
+          <button id="btn-next-q" class="btn btn-primary" type="button">次の問題 →</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== RESULT VIEW ==================== -->
+    <section id="view-result" class="view">
+      <div class="result-card">
+        <span id="result-mode-badge" class="mode-tag tag-exam">実施回別</span>
+        <h2 id="result-title">演習結果</h2>
+        <div class="result-score-big">
+          <span id="result-score-num">0</span>
+          <small id="result-score-den">/ 60 問</small>
+        </div>
+        <p id="result-rate-line" class="result-rate-line"></p>
+        <div class="result-stats-row">
+          <div class="r-stat"><span>自信あり正解</span><strong id="r-sure-correct">0</strong></div>
+          <div class="r-stat r-stat-warn"><span>迷った正解（要復習）</span><strong id="r-unsure-correct">0</strong></div>
+          <div class="r-stat r-stat-bad"><span>不正解（要復習）</span><strong id="r-wrong">0</strong></div>
+        </div>
+
+        <div class="result-actions">
+          <button id="btn-retry-wrong" class="btn btn-warn" type="button">この回の要復習問題だけ解き直す</button>
+          <button id="btn-result-home" class="btn btn-primary" type="button">ダッシュボードへ戻る</button>
+        </div>
+
+        <div class="result-list-wrap">
+          <h3>解答一覧</h3>
+          <div id="result-item-list" class="result-item-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Data Management Modal -->
+  <div id="modal-data" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-data-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-head">
+        <h2 id="modal-data-title">学習データの管理（localStorage）</h2>
+        <button id="btn-close-modal" class="icon-btn" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">学習履歴・正答率・要復習リストはこのブラウザの <code>localStorage</code> に自動保存されています。</p>
+        <div class="modal-actions-stack">
+          <button id="btn-export-data" class="btn btn-primary" type="button">学習履歴をJSONでエクスポート</button>
+          <label class="btn btn-ghost file-btn">
+            JSONから学習履歴をインポート
+            <input type="file" id="input-import-data" accept="application/json" hidden />
+          </label>
+          <button id="btn-reset-data" class="btn btn-danger" type="button">学習履歴をすべて初期化</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="js/calc-drill.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
